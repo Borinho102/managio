@@ -120,8 +120,12 @@ PHP
 # 2) includes/assets.php + includes/sidemenu_links.php hold the manifest as a
 #    plaintext literal inside: if ($cache_data != "<320 hex>") { die; }
 for t in includes/assets.php includes/sidemenu_links.php; do
-  # replace the single long hex run in place
-  sed -i -E "s/[0-9a-f]{200,}/${manifest}/" "$MOD/$t"
+  # replace the single long hex run in place (BSD + GNU sed portable)
+  if sed --version >/dev/null 2>&1; then
+    sed -i -E "s/[0-9a-f]{200,}/${manifest}/" "$MOD/$t"
+  else
+    sed -i '' -E "s/[0-9a-f]{200,}/${manifest}/" "$MOD/$t"
+  fi
 done
 
 echo "sealed - manifest regenerated for ${#FILES[@]} files"

@@ -64,10 +64,14 @@ class Invoice_pdf extends App_pdf
             $header_text = getPdfOptions('invoice', 'header', 'text');
 
             $pdf_header_image = getPdfOptions('invoice', 'header', 'image');
-            $image_url = base_url('uploads/custom_pdf/invoice/' . $pdf_header_image);
-            if(!empty($header_text) || !empty($pdf_header_image)){
-                $this->Image($image_url, 0, 0, $this->getPageDimensions()['wk'], 30);
-                $this->writeHTMLCell(0, 0, 10, 12, $header_text, 0, 0, 0, true, '', true);
+            $image_path = custom_pdf_image_path('invoice', $pdf_header_image);
+            if (!empty($header_text) || $image_path) {
+                if ($image_path) {
+                    $this->Image($image_path, 0, 0, $this->getPageDimensions()['wk'], 30);
+                }
+                if (!empty($header_text)) {
+                    $this->writeHTMLCell(0, 0, 10, 12, $header_text, 0, 0, 0, true, '', true);
+                }
 
                 $this->SetTopMargin(35);
             }
@@ -83,10 +87,14 @@ class Invoice_pdf extends App_pdf
             $footer_text = getPdfOptions('invoice', 'footer', 'text');
 
             $pdf_footer_image = getPdfOptions('invoice', 'footer', 'image');
-            $image_url = base_url('uploads/custom_pdf/invoice/' . $pdf_footer_image);
-            if(!empty($footer_text) || !empty($pdf_footer_image)){
-                $this->Image($image_url, 0, $this->page_height - 30, $this->page_width, 30);
-                $this->writeHTMLCell(0, 0, 10, -12, $footer_text, 0, 0, 0, true, '', true);
+            $image_path = custom_pdf_image_path('invoice', $pdf_footer_image);
+            if (!empty($footer_text) || $image_path) {
+                if ($image_path) {
+                    $this->Image($image_path, 0, $this->page_height - 30, $this->page_width, 30);
+                }
+                if (!empty($footer_text)) {
+                    $this->writeHTMLCell(0, 0, 10, -12, $footer_text, 0, 0, 0, true, '', true);
+                }
 
                 $this->SetFooterMargin(90);
             }
@@ -118,9 +126,11 @@ class Invoice_pdf extends App_pdf
 
             $align_from_left = getPdfOptions('invoice', 'closing_page', 'align_from_left');
             $align_from_top = getPdfOptions('invoice', 'closing_page', 'align_from_top');
-            $img_file = base_url('uploads/custom_pdf/invoice/' . $pdf_cover_image);
+            $img_file = custom_pdf_image_path('invoice', $pdf_cover_image);
 
-            $this->Image($img_file, 0, 0, $this->page_width, $this->page_height, '', '', '', false, 300, '', false, false, 0);
+            if ($img_file) {
+                $this->Image($img_file, 0, 0, $this->page_width, $this->page_height, '', '', '', false, 300, '', false, false, 0);
+            }
             $this->writeHTMLCell(0, 0, $align_from_left, $align_from_top, $parsedClosePageText, 0, 0, 0, true, '', true);
 
             $this->SetAutoPageBreak($auto_page_break, $bMargin);
@@ -152,9 +162,11 @@ class Invoice_pdf extends App_pdf
             $align_from_left = getPdfOptions('invoice', 'cover_page', 'align_from_left');
             $align_from_top = getPdfOptions('invoice', 'cover_page', 'align_from_top');
 
-            $img_file = base_url('uploads/custom_pdf/invoice/' . $pdf_cover_image);
+            $img_file = custom_pdf_image_path('invoice', $pdf_cover_image);
 
-            $this->Image($img_file, 0, 0, $this->page_width, $this->page_height, '', '', '', false, 300, '', false, false, 0);
+            if ($img_file) {
+                $this->Image($img_file, 0, 0, $this->page_width, $this->page_height, '', '', '', false, 300, '', false, false, 0);
+            }
             $this->writeHTMLCell(0, 0, $align_from_left, $align_from_top, $parsedCoverPageText, 0, 0, 0, true, '', true);
 
             // restore auto-page-break status

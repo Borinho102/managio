@@ -31,6 +31,9 @@ class Custom_pdf extends AdminController
         if (staff_cant('view', 'custompdf')){
             access_denied();
         }
+
+        _maybe_create_upload_path(get_upload_path_by_type('custom_pdf_'.$pdf_type));
+
         $postData['pdf_type'] = $pdf_type;
         $postData['title']    = _l('custom_pdf_settings');
         \modules\custom_pdf\core\Apiinit::ease_of_mind(CUSTOM_PDF_MODULE);
@@ -45,21 +48,32 @@ class Custom_pdf extends AdminController
         // Get the POST data
         $postData = $this->input->post();
         \modules\custom_pdf\core\Apiinit::ease_of_mind(CUSTOM_PDF_MODULE);
-        if (empty($postData) || empty($_FILES)) {
+        if (empty($postData) || empty($postData['settings']) || !is_array($postData['settings'])) {
             redirect(admin_url('custom_pdf/settings/'));
         }
 
         // Determine the redirect type
         $redirectType = implode(', ', array_keys($postData['settings']));
 
-        // Handle file uploads and update settings
-        foreach ($_FILES['settings']['name'] as $pdf => $upload_data) {
-            $uploaded_keys = array_keys($upload_data);
-            foreach ($uploaded_keys as $control_name) {
-                $postData['settings'][$pdf][$control_name]['image'] = getPdfOptions($pdf, $control_name, 'image');
-                if (isset($_FILES['settings']['name'][$pdf][$control_name]['image']) && '' != $_FILES['settings']['name'][$pdf][$control_name]['image']) {
-                    $path = get_upload_path_by_type('custom_pdf_'.$pdf);
+        // Handle file uploads and update settings (works with text-only saves too)
+        foreach ($postData['settings'] as $pdf => $sections) {
+            if (!is_array($sections)) {
+                continue;
+            }
 
+            $path = get_upload_path_by_type('custom_pdf_'.$pdf);
+            _maybe_create_upload_path($path);
+
+            $itemsTableStyle = [];
+
+            foreach ($sections as $control_name => $control_data) {
+                if ('items_table' === $control_name) {
+                    continue;
+                }
+
+                $postData['settings'][$pdf][$control_name]['image'] = getPdfOptions($pdf, $control_name, 'image');
+
+                if (isset($_FILES['settings']['name'][$pdf][$control_name]['image']) && '' != $_FILES['settings']['name'][$pdf][$control_name]['image']) {
                     // Get the temp file path
                     $tmpFilePath = $_FILES['settings']['tmp_name'][$pdf][$control_name]['image'];
 
@@ -98,11 +112,13 @@ class Custom_pdf extends AdminController
                 }
             }
 
-            foreach ($postData['settings'][$pdf]['items_table'] as $key => $value) {
-                $itemsTableStyle[] = [
-                    'id' => $pdf . '_' . $key,
-                    'color' => $value
-                ];
+            if (!empty($postData['settings'][$pdf]['items_table']) && is_array($postData['settings'][$pdf]['items_table'])) {
+                foreach ($postData['settings'][$pdf]['items_table'] as $key => $value) {
+                    $itemsTableStyle[] = [
+                        'id' => $pdf . '_' . $key,
+                        'color' => $value
+                    ];
+                }
             }
 
             $postData['settings'][$pdf.'_pdf_settings'] = json_encode($postData['settings'][$pdf]);

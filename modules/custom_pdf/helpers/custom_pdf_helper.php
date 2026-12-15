@@ -1,5 +1,27 @@
 <?php
 
+// Check if the function 'custom_pdf_image_path' does not already exist
+if (!function_exists('custom_pdf_image_path')) {
+    /**
+     * Resolve a custom PDF image to a local filesystem path when the file exists.
+     *
+     * @param string $type  PDF type folder (estimate, invoice, ...)
+     * @param string $image stored filename
+     *
+     * @return string|false absolute path or false when missing
+     */
+    function custom_pdf_image_path($type, $image)
+    {
+        if (empty($image)) {
+            return false;
+        }
+
+        $path = FCPATH . 'uploads/custom_pdf/' . $type . '/' . $image;
+
+        return is_file($path) ? $path : false;
+    }
+}
+
 // Check if the function 'getPdfOptions' does not already exist
 if (!function_exists('getPdfOptions')) {
     /**

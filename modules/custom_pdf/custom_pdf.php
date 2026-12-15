@@ -40,6 +40,18 @@ function custom_pdf_module_activate_hook()
     require_once __DIR__.'/install.php';
 
     _maybe_create_upload_path(FCPATH.'uploads/custom_pdf/');
+    foreach ([
+        CUSTOM_PDF_CONTRACT,
+        CUSTOM_PDF_INVOICE,
+        CUSTOM_PDF_PROPOSAL,
+        CUSTOM_PDF_CREDIT_NOTE,
+        CUSTOM_PDF_ESTIMATE,
+        CUSTOM_PDF_PAYMENT,
+        CUSTOM_PDF_STATEMENT,
+        CUSTOM_PDF_PROJECT_DATA,
+    ] as $upload_path) {
+        _maybe_create_upload_path($upload_path);
+    }
 }
 
 /*
