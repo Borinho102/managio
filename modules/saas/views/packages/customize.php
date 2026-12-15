@@ -64,27 +64,43 @@ if (!empty($companyInfo)) {
             <div class="col-md-12 row">
                 <div class="col-md-5">
                     <select name="module_select"
-                            class="selectpicker  ajax-search"
+                            class="selectpicker"
                             data-width="100%"
                             data-none-selected-text="<?php echo _l('select_module'); ?>"
                             data-live-search="true">
                         <option value=""></option>
-                        <?php foreach ($moduleInfo as $module) {
-                            $description = $this->app_modules->get($module->module_name);
-                            if (in_array($module->module_name, $allowed_modules)) {
+                        <?php
+                        $moduleInfo = !empty($moduleInfo) && is_array($moduleInfo) ? $moduleInfo : [];
+                        foreach ($moduleInfo as $module) {
+                            if (empty($module->module_name) || in_array($module->module_name, $allowed_modules, true)) {
                                 continue;
                             }
-                            $module_title = moduleTitle($description);
+                            $description = $this->app_modules->get($module->module_name);
+                            if (empty($description) || !is_array($description)) {
+                                continue;
+                            }
+                            $module_title = moduleTitle($module);
+                            if ($module_title === '') {
+                                $module_title = moduleTitle($description);
+                            }
+                            if ($module_title === '') {
+                                $module_title = $module->module_name;
+                            }
+                            $price = isset($module->price) ? (float) $module->price : 0;
                             ?>
-                            <option value="<?php echo $module->module_name; ?>"
-                                    data-price="<?php echo app_format_number($module->price); ?>"
-                                    data-format="<?php echo $module->module_name; ?>"
-                                    data-fulltext="<?php echo $module_title; ?>"
-                                    data-subtext="<?php echo strip_tags(mb_substr($module_title, 0, 400)) . '...'; ?>">
-                                (<?php echo app_format_number($module->price);; ?>
-                                ) <?php echo _l($description['system_name']); ?></option>
+                            <option value="<?php echo html_escape($module->module_name); ?>"
+                                    data-price="<?php echo html_escape(app_format_number($price)); ?>"
+                                    data-format="<?php echo html_escape($module->module_name); ?>"
+                                    data-fulltext="<?php echo html_escape($module_title); ?>"
+                                    data-subtext="<?php echo html_escape(strip_tags(mb_substr($module_title, 0, 400))); ?>">
+                                (<?php echo app_format_number($price); ?>)
+                                <?php echo html_escape($module_title); ?></option>
                         <?php } ?>
                     </select>
+                    <?php if (empty($moduleInfo)) { ?>
+                        <p class="text-muted mtop10"><?php echo _l('dropdown_non_selected_tex'); ?> —
+                            <?php echo _l('no_modules_found'); ?></p>
+                    <?php } ?>
                 </div>
             </div>
             <div class="col-md-12">

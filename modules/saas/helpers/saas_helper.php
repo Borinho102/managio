@@ -2484,25 +2484,106 @@ function moduleTitle($module)
     $CI = &get_instance();
     // If module is an array/object with module_title property
     if (is_object($module) || is_array($module)) {
-        $title = is_array($module) ? ($module['module_title'] ?? null) : ($module->module_title ?? null);
+        $arr = is_array($module) ? $module : (array) $module;
+        $title = $arr['module_title'] ?? null;
         if (!empty($title)) {
             return saas_pick_localized($title);
         }
-        // fallback to module headers if available
-        $moduleName = is_array($module) ? ($module['module_name'] ?? null) : ($module->module_name ?? null);
+        // app_modules::get() shape: headers.module_name / system_name
+        if (!empty($arr['headers']['module_name'])) {
+            return (string) $arr['headers']['module_name'];
+        }
+        $moduleName = $arr['module_name'] ?? $arr['system_name'] ?? null;
         if (!empty($moduleName)) {
             $description = $CI->app_modules->get($moduleName);
-            return $description['headers']['module_name'] ?? $moduleName;
+            if (is_array($description) && !empty($description['headers']['module_name'])) {
+                return (string) $description['headers']['module_name'];
+            }
+
+            return (string) $moduleName;
         }
     }
 
     // If module is a string (system name), try to load module headers
     if (is_string($module) && $module !== '') {
         $description = $CI->app_modules->get($module);
-        return $description['headers']['module_name'] ?? $module;
+        if (is_array($description) && !empty($description['headers']['module_name'])) {
+            return (string) $description['headers']['module_name'];
+        }
+
+        return $module;
     }
 
     return '';
+}
+
+/**
+ * Modules that can still be added while customizing a company package.
+ * Prefers priced rows from tbl_saas_package_module, then fills gaps from
+ * installed Perfex modules so the customize dropdown is never empty solely
+ * because the SaaS module catalog was not seeded.
+ *
+ * @param array $already_assigned Module system names already on the company
+ * @return array<object>
+ */
+function saas_modules_for_customize(array $already_assigned = [])
+{
+    $CI = &get_instance();
+    $catalog = get_old_result('tbl_saas_package_module');
+    if (!is_array($catalog)) {
+        $catalog = [];
+    }
+
+    $byName = [];
+    foreach ($catalog as $row) {
+        if (empty($row->module_name)) {
+            continue;
+        }
+        if (isset($row->status) && (string) $row->status === 'unpublished') {
+            continue;
+        }
+        $byName[$row->module_name] = $row;
+    }
+
+    $installed = $CI->app_modules->get();
+    if (!is_array($installed)) {
+        $installed = [];
+    }
+
+    foreach ($installed as $name => $mod) {
+        $system = is_array($mod) ? ($mod['system_name'] ?? $name) : $name;
+        if ($system === '' || in_array($system, ['saas', 'payin'], true)) {
+            continue;
+        }
+        if (isset($byName[$system])) {
+            continue;
+        }
+        $byName[$system] = (object) [
+            'package_module_id' => 0,
+            'module_name'       => $system,
+            'module_title'      => is_array($mod) ? ($mod['headers']['module_name'] ?? $system) : $system,
+            'price'             => 0,
+            'status'            => 'published',
+        ];
+    }
+
+    $out = [];
+    foreach ($byName as $name => $row) {
+        if (in_array($name, $already_assigned, true)) {
+            continue;
+        }
+        $mod = $CI->app_modules->get($name);
+        if (empty($mod) || !is_array($mod)) {
+            continue;
+        }
+        $out[] = $row;
+    }
+
+    usort($out, static function ($a, $b) {
+        return strcasecmp(moduleTitle($a), moduleTitle($b));
+    });
+
+    return $out;
 }
 
 /**

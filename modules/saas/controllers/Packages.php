@@ -227,7 +227,14 @@ class Packages extends AdminController
             $data['company_id'] = $company_id;
             $data['companyInfo'] = $this->saas_model->company_info($company_id, true);
             $data['packageInfo'] = get_usages($data['companyInfo']);
-            $data['moduleInfo'] = get_old_result('tbl_saas_package_module');
+            $allowed_modules = [];
+            if (!empty($data['companyInfo']->modules)) {
+                $decoded = @unserialize($data['companyInfo']->modules);
+                $allowed_modules = is_array($decoded) ? $decoded : [];
+            }
+            $data['moduleInfo'] = function_exists('saas_modules_for_customize')
+                ? saas_modules_for_customize($allowed_modules)
+                : (get_old_result('tbl_saas_package_module') ?: []);
         }
         $data['subview'] = $this->load->view('packages/customize', $data, true);
         $this->load->view('_layout_main', $data);
