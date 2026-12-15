@@ -834,27 +834,16 @@ function fixed_equipment_permissions()
 }
 
 function fixed_equipment_preactivate($module_name){
-    if ($module_name['system_name'] == FIXED_EQUIPMENT_MODULE_NAME) {             
-        require_once 'libraries/gtsslib.php';
-        $fixed_equipment_api = new FixEquipmentLic();
-        $fixed_equipment_gtssres = $fixed_equipment_api->verify_license();          
-        if(!$fixed_equipment_gtssres || ($fixed_equipment_gtssres && isset($fixed_equipment_gtssres['status']) && !$fixed_equipment_gtssres['status'])){
-             $CI = & get_instance();
-            $data['submit_url'] = $module_name['system_name'].'/gtsverify/activate'; 
-            $data['original_url'] = admin_url('modules/activate/'.FIXED_EQUIPMENT_MODULE_NAME); 
-            $data['module_name'] = FIXED_EQUIPMENT_MODULE_NAME; 
-            $data['title'] = "Module License Activation"; 
-            echo $CI->load->view($module_name['system_name'].'/activate', $data, true);
-            exit();
-        }        
+    // Managio: skip Envato/GTS license interstitial so activation can complete.
+    if ($module_name['system_name'] == FIXED_EQUIPMENT_MODULE_NAME) {
+        return;
     }
 }
 
 function fixed_equipment_predeactivate($module_name){
+    // Managio: do not call remote license deactivate on module deactivate.
     if ($module_name['system_name'] == FIXED_EQUIPMENT_MODULE_NAME) {
-        require_once 'libraries/gtsslib.php';
-        $fixed_equipment_api = new FixEquipmentLic();
-        $fixed_equipment_api->deactivate_license();
+        return;
     }
 }
 

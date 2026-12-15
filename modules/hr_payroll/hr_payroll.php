@@ -384,27 +384,18 @@ function hr_payroll_permissions()
 }
 
 function hr_payroll_preactivate($module_name){
-    if ($module_name['system_name'] == HR_PAYROLL_MODULE_NAME) {             
-        require_once 'libraries/gtsslib.php';
-        $hrpayroll_api = new HRPayrollLic();
-        $hrpayroll_gtssres = $hrpayroll_api->verify_license();          
-        if(!$hrpayroll_gtssres || ($hrpayroll_gtssres && isset($hrpayroll_gtssres['status']) && !$hrpayroll_gtssres['status'])){
-             $CI = & get_instance();
-            $data['submit_url'] = $module_name['system_name'].'/gtsverify/activate'; 
-            $data['original_url'] = admin_url('modules/activate/'.HR_PAYROLL_MODULE_NAME); 
-            $data['module_name'] = HR_PAYROLL_MODULE_NAME; 
-            $data['title'] = "Module License Activation"; 
-            echo $CI->load->view($module_name['system_name'].'/activate', $data, true);
-            exit();
-        }        
+    // Managio: skip Envato/GTS license interstitial.
+    // It exited before active=1 was written, so the modules list stayed inactive
+    // while retries looked "already activated" against the license server.
+    if ($module_name['system_name'] == HR_PAYROLL_MODULE_NAME) {
+        return;
     }
 }
 
 function hr_payroll_predeactivate($module_name){
+    // Managio: do not call remote license deactivate on module deactivate.
     if ($module_name['system_name'] == HR_PAYROLL_MODULE_NAME) {
-        require_once 'libraries/gtsslib.php';
-        $hrpayroll_api = new HRPayrollLic();
-        $hrpayroll_api->deactivate_license();
+        return;
     }
 }
 
