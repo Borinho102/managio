@@ -345,9 +345,21 @@
         <!--  **************** show when print End ********************* -->
         <div class="col-sm-8 print_width">
             <?php
-            $modules = (!empty($company_info->modules) ? unserialize($company_info->modules) : array());
-            $moduleInfo = get_result('tbl_saas_package_module');
+            $modules = [];
+            if (!empty($company_info->modules)) {
+                $decoded_modules = @unserialize($company_info->modules);
+                $modules = is_array($decoded_modules) ? $decoded_modules : [];
+            }
+            // Prefer catalog + installed modules (same source as customize picker).
+            // get_result() alone leaves "Add modules" empty when tbl_saas_package_module
+            // was never seeded.
+            $moduleInfo = function_exists('saas_modules_for_customize')
+                ? saas_modules_for_customize($modules)
+                : (get_old_result('tbl_saas_package_module') ?: []);
             $module_subscription = $this->saas_model->get_module_subscription($company_info->id);
+            if (!is_array($module_subscription)) {
+                $module_subscription = [];
+            }
 
             $package_module = [];
             foreach ($module_subscription as $module) {
@@ -477,34 +489,47 @@
                                     </thead>
                                     <tbody>
                                     <?php
+                                    $addable_count = 0;
                                     if (!empty($moduleInfo)) {
                                         foreach ($moduleInfo as $module) {
-                                            if (in_array($module->module_name, $modules)) {
+                                            if (empty($module->module_name) || in_array($module->module_name, $modules, true)) {
                                                 continue;
                                             }
                                             $module_name = $module->module_name;
-                                            $description = $this->app_modules->get($module->module_name);
-                                            if (empty($description)) {
+                                            $description = $this->app_modules->get($module_name);
+                                            if (empty($description) || !is_array($description)) {
                                                 continue;
                                             }
-                                            $price = $module->price;
+                                            $label = moduleTitle($module);
+                                            if ($label === '') {
+                                                $label = $description['headers']['module_name'] ?? $module_name;
+                                            }
+                                            $price = isset($module->price) ? (float) $module->price : 0;
+                                            $addable_count++;
                                             ?>
                                             <tr>
                                                 <td>
                                                     <div class="checkbox">
                                                         <input type="checkbox" class="module"
                                                                name="add_module[]"
-                                                               value="<?= $module_name ?>"><label></label>
+                                                               value="<?= html_escape($module_name) ?>"><label></label>
                                                     </div>
                                                 </td>
                                                 <td>
-                                                    <?php echo($description['headers']['module_name']); ?>
-                                                    (<?php echo display_money($module->price);; ?>)
+                                                    <?php echo html_escape($label); ?>
+                                                    (<?php echo display_money($price); ?>)
                                                 </td>
                                             </tr>
                                             <?php
                                         }
                                     }
+                                    if ($addable_count === 0) { ?>
+                                        <tr>
+                                            <td colspan="2" class="text-muted">
+                                                <?= _l('no_module_found') ?>
+                                            </td>
+                                        </tr>
+                                    <?php }
                                     ?>
                                     </tbody>
                                 </table>
