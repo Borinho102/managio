@@ -98,8 +98,7 @@ if (!empty($companyInfo)) {
                         <?php } ?>
                     </select>
                     <?php if (empty($moduleInfo)) { ?>
-                        <p class="text-muted mtop10"><?php echo _l('dropdown_non_selected_tex'); ?> —
-                            <?php echo _l('no_modules_found'); ?></p>
+                        <p class="text-muted mtop10"><?php echo _l('select_module'); ?>: no modules available to add.</p>
                     <?php } ?>
                 </div>
             </div>
