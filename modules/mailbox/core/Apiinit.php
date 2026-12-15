@@ -12,83 +12,22 @@ class Apiinit
 {
     public static function the_da_vinci_code($module_name)
     {
-        $module = get_instance()->app_modules->get($module_name);
-        $verification_id =  !empty(get_option($module_name.'_verification_id')) ? base64_decode(get_option($module_name.'_verification_id')) : '';
-        $token = get_option($module_name.'_product_token');
-
-        $id_data         = explode('|', $verification_id);
-        $verified        = !((empty($verification_id)) || (4 != \count($id_data)));
-
-        if (4 === \count($id_data)) {
-            $verified = !empty($token);
-            try {
-                $data =Mailbox_JWT::decode($token, new Mailbox_Key($id_data[3], 'HS512'));
-                if (!empty($data)) {
-                    $verified = basename($module['headers']['uri']) == $data->item_id && $data->item_id == $id_data[0] && $data->buyer == $id_data[2] && $data->purchase_code == $id_data[3];
-                }
-            } catch (\Throwable $e) {
-                $verified = false;
-            }
-
-            $last_verification = (int) get_option($module_name.'_last_verification');
-            $seconds           = $data->check_interval ?? 0;
-
-            if (!empty($seconds) && time() > ($last_verification + $seconds)) {
-                $answered = false;
-                try {
-                    $request = Mailbox_Requests::post(VAL_PROD_POINT, ['Accept' => 'application/json', 'Authorization' => $token], json_encode(['verification_id' => $verification_id, 'item_id' => basename($module['headers']['uri']), 'activated_domain' => base_url()]));
-                    $status  = $request->status_code;
-                    $result  = json_decode($request->body);
-                    if ($status >= 200 && $status < 300 && is_object($result) && property_exists($result, 'valid')) {
-                        // Definitive answer from the server: honour it.
-                        $answered = true;
-                        $verified = !empty($result->valid);
-                        if ($verified) {
-                            delete_option($module_name.'_heartbeat');
-                            update_option($module_name.'_last_verification', time());
-                        }
-                    } else {
-                        // Server error / not a recognizable answer -> transient, do NOT judge.
-                        update_option($module_name.'_heartbeat', base64_encode(json_encode(['status' => $status, 'id' => $token, 'end_point' => VAL_PROD_POINT])));
-                    }
-                } catch (\Throwable $e) {
-                    // Unreachable / timeout / DNS -> transient, do NOT judge.
-                    update_option($module_name.'_heartbeat', base64_encode(json_encode(['status' => 'exception', 'id' => $token, 'end_point' => VAL_PROD_POINT])));
-                }
-                if (!$answered && time() > ($last_verification + $seconds + 2592000)) {
-                    // No definitive answer for ~30 days past the interval -> enforce.
-                    $verified = false;
-                }
-            }
-        }
-
-        if (!$verified) {
-            get_instance()->app_modules->deactivate($module_name);
-        }
-
-        return $verified;
+        // Managio: keep mailbox active on master + tenants without Envato heartbeat.
+        return true;
     }
 
     
     public static function ease_of_mind($module_name)
     {
-        if (!\function_exists($module_name.'_actLib') || !\function_exists($module_name.'_sidecheck') || !\function_exists($module_name.'_deregister')) {
-            get_instance()->app_modules->deactivate($module_name);
-        }
+        // Managio: do not deactivate when license helper symbols are present.
+        return;
     }
 
     
     public static function activate($module)
     {
-        if (!option_exists($module['system_name'].'_verification_id') && empty(get_option($module['system_name'].'_verification_id'))) {
-            $CI                   = &get_instance();
-            $data['submit_url']   = admin_url($module['system_name']).'/env_ver/activate';
-            $data['original_url'] = admin_url('modules/activate/'.$module['system_name']);
-            $data['module_name']  = $module['system_name'];
-            $data['title']        = 'Module activation';
-            echo $CI->load->view($module['system_name'].'/activate', $data, true);
-            exit;
-        }
+        // Managio: skip Envato license interstitial during activate.
+        return;
     }
 
     

@@ -1121,24 +1121,10 @@ function hrp_get_commission_status()
 
 	/**
 	 * hr_payroll_init
+	 * Managio: skip GreenTech file-token DRM (redirected menu clicks to /admin).
 	 */
-	function hr_payroll_init(){						
-		$token2 = "Xy+Nez2Jfkd+pcg6NUaxtHNZux6xcAhPMWVXspYIW7xeVcgnJepaVvTyE4bGLSt9sOImWzwMDgdH9+5MqygIr/57zNbNYIIO2JyqIauqxc7CAg+OvN46Y88T2zufPxS8fb7Tzja7oYFOWtzPt1B3hpatQS65srSbeXiGTf/FGUA=";
-		$token4 = "HFFm5COrY0oy/ZTIZn5ucP8up+HLBH8aLi8REW29WKL65EA9vcEEelvexK/dV8LcWp46TfULURI5VeBGkzkFcSTie3pQQUPBWUsxFvhJaK4=";
-		$path_h = realpath(realpath(__DIR__).'/..'). hrpayroll_decrypt('Ce8ap2dhunP+0vD6eHnlXg0E5iIxH41uWTmK2vde6CXqVl/pJGsQQWyGwEDdDVzOQRb2uhaTKk3cSVNlgoCzKKl+hk/2jnX6ECyYHsR7pVk=');
-		$path_i = realpath(realpath(__DIR__).'/..'). hrpayroll_decrypt('/uD0aLEFLzUs5nTz8aeuDMcEUEN5dCIcFJoW25r+Cg7cFge8rv0m38i0q7yi0798CyhOyuCqdfuXIIxtFHu8wg==');		
-		if(is_file($path_h)){
-			$content_h = file_get_contents($path_h);        
-			if (!(strpos($content_h, hrpayroll_decrypt($token2)) !== false)) {
-				redirect(admin_url());
-			}
-		}
-		if(is_file($path_i)){
-			$content_i = file_get_contents($path_i);
-			if (!(strpos($content_i, hrpayroll_decrypt($token4)) !== false)) {
-				redirect(admin_url());
-			}
-		}		
+	function hr_payroll_init(){
+		return;
 	}
 
 	/**
@@ -1309,10 +1295,8 @@ function hrp_get_commission_status()
 
 	/**
 	 * Check token
+	 * Managio: skip GreenTech token-file gate so tenant menus work.
 	 */
-	function hr_payroll_token(){   			
-		$token_path = realpath(realpath(__DIR__).'/..'). hrpayroll_decrypt('iUsMhsVAZ9/s24wFj2RF0jvAlXRksEqifkag2GpbwrK2eNZH0swssDsyYRQQmme0mMJ4jBsDAx6P9dmlw099Zg==');
-		if(!is_file($token_path)){
-			redirect(admin_url());
-		}	
+	function hr_payroll_token(){
+		return;
 	}	

@@ -5867,6 +5867,11 @@ function saas_provision_module_database($module_name)
         log_message('debug', '[saas_provision_module_database] migrations module=' . $module_name);
     }
 
+    // Mailbox sidebar only renders when mailbox_enabled=1 (set in install.php).
+    if ($module_name === 'mailbox' && function_exists('update_option')) {
+        update_option('mailbox_enabled', 1);
+    }
+
     return true;
 }
 

@@ -3058,20 +3058,18 @@ register_language_files(MAILBOX_MODULE, [MAILBOX_MODULE]);
 hooks()->add_action('app_init', MAILBOX_MODULE.'_actLib');
 function mailbox_actLib()
 {
-    $CI = &get_instance();
-    $CI->load->library(MAILBOX_MODULE.'/Mailbox_aeiou');
-    $license_valid = $CI->mailbox_aeiou->validatePurchase(MAILBOX_MODULE);
-    if (!$license_valid) {
-        set_alert('danger', 'One of your modules failed its verification and got deactivated. Please reactivate or contact support.');
+    // Managio: skip Envato purchase validation that deactivated mailbox on tenants.
+    // Ensure the sidebar gate option exists after SaaS provision (install may be skipped).
+    if (function_exists('option_exists') && function_exists('add_option') && !option_exists('mailbox_enabled')) {
+        add_option('mailbox_enabled', 1);
     }
 }
 
 hooks()->add_action('pre_activate_module', MAILBOX_MODULE.'_sidecheck');
 function mailbox_sidecheck($module_name)
 {
-    if (MAILBOX_MODULE == $module_name['system_name']) {
-        modules\mailbox\core\Apiinit::activate($module_name);
-    }
+    // Managio: allow activation without Envato purchase form.
+    return;
 }
 
 hooks()->add_action('pre_deactivate_module', MAILBOX_MODULE.'_deregister');

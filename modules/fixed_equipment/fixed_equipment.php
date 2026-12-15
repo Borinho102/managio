@@ -149,6 +149,7 @@ function fixed_equipment_module_init_menu_items()
 		$CI->app_menu->add_sidebar_menu_item('fixed_equipment', [
 			'name'     => _l('fe_fixed_equipment'),
 			'icon'     => 'fa fa-bullseye',
+			'href'     => admin_url('fixed_equipment/dashboard'),
 			'position' => 30,
 		]);
 

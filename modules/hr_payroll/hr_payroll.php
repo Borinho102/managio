@@ -87,15 +87,16 @@ function hr_payroll_module_init_menu_items()
 {
     $CI = &get_instance();
 
-    if(has_permission('hrp_employee','','view') || has_permission('hrp_attendance','','view') || has_permission('hrp_commission','','view') || has_permission('hrp_deduction','','view') || has_permission('hrp_bonus_kpi','','view') || has_permission('hrp_insurrance','','view') || has_permission('hrp_payslip','','view') || has_permission('hrp_payslip_template','','view') || has_permission('hrp_income_tax','','view') || has_permission('hrp_report','','view') || has_permission('hrp_setting','','view') || has_permission('hrp_employee','','view_own') || has_permission('hrp_attendance','','view_own') || has_permission('hrp_commission','','view_own') || has_permission('hrp_deduction','','view_own') || has_permission('hrp_bonus_kpi','','view_own') || has_permission('hrp_insurrance','','view_own') || has_permission('hrp_payslip','','view_own') || has_permission('hrp_payslip_template','','view_own') || has_permission('hrp_income_tax','','view_own')){
+    if(has_permission('hrp_employee','','view') || has_permission('hrp_attendance','','view') || has_permission('hrp_commission','','view') || has_permission('hrp_deduction','','view') || has_permission('hrp_bonus_kpi','','view') || has_permission('hrp_insurrance','','view') || has_permission('hrp_payslip','','view') || has_permission('hrp_payslip_template','','view') || has_permission('hrp_income_tax','','view') || has_permission('hrp_report','','view') || has_permission('hrp_setting','','view') || has_permission('hrp_employee','','view_own') || has_permission('hrp_attendance','','view_own') || has_permission('hrp_commission','','view_own') || has_permission('hrp_deduction','','view_own') || has_permission('hrp_bonus_kpi','','view_own') || has_permission('hrp_insurrance','','view_own') || has_permission('hrp_payslip','','view_own') || has_permission('hrp_payslip_template','','view_own') || has_permission('hrp_income_tax','','view_own') || is_admin()){
        $CI->app_menu->add_sidebar_menu_item('hr_payroll', [
         'name'     => _l('hr_payroll'),
         'icon'     => 'fa fa-users',
+        'href'     => admin_url('hr_payroll/manage_employees'),
         'position' => 30,
     ]);
    }
 
-    if(has_permission('hrp_employee','','view') || has_permission('hrp_employee','','view_own')){
+    if(has_permission('hrp_employee','','view') || has_permission('hrp_employee','','view_own') || is_admin()){
         $CI->app_menu->add_sidebar_children_item('hr_payroll', [
             'slug'     => 'hr_manage_employees',
             'name'     => _l('hr_manage_employees'),
@@ -105,7 +106,7 @@ function hr_payroll_module_init_menu_items()
         ]);
     }
 
-    if(has_permission('hrp_attendance','','view') || has_permission('hrp_attendance','','view_own')){
+    if(has_permission('hrp_attendance','','view') || has_permission('hrp_attendance','','view_own') || is_admin()){
         $CI->app_menu->add_sidebar_children_item('hr_payroll', [
             'slug'     => 'hr_manage_attendance',
             'name'     => _l('hr_manage_attendance'),
@@ -115,7 +116,7 @@ function hr_payroll_module_init_menu_items()
         ]);
     }
 
-    if(has_permission('hrp_commission','','view') || has_permission('hrp_commission','','view_own')){
+    if(has_permission('hrp_commission','','view') || has_permission('hrp_commission','','view_own') || is_admin()){
         $CI->app_menu->add_sidebar_children_item('hr_payroll', [
             'slug'     => 'hr_manage_commissions',
             'name'     => _l('hrp_commission_manage'),
@@ -126,7 +127,7 @@ function hr_payroll_module_init_menu_items()
     }
 
 
-    if(has_permission('hrp_deduction','','view') || has_permission('hrp_deduction','','view_own')){
+    if(has_permission('hrp_deduction','','view') || has_permission('hrp_deduction','','view_own') || is_admin()){
         $CI->app_menu->add_sidebar_children_item('hr_payroll', [
             'slug'     => 'hr_manage_deductions',
             'name'     => _l('hrp_deduction_manage'),
@@ -137,7 +138,7 @@ function hr_payroll_module_init_menu_items()
     }
 
 
-    if(has_permission('hrp_bonus_kpi','','view') || has_permission('hrp_bonus_kpi','','view_own')){
+    if(has_permission('hrp_bonus_kpi','','view') || has_permission('hrp_bonus_kpi','','view_own') || is_admin()){
         $CI->app_menu->add_sidebar_children_item('hr_payroll', [
             'slug'     => 'hr_bonus_kpi',
             'name'     => _l('hr_bonus_kpi'),
@@ -147,7 +148,7 @@ function hr_payroll_module_init_menu_items()
         ]);
     }
 
-    if(has_permission('hrp_insurrance','','view') || has_permission('hrp_insurrance','','view_own')){
+    if(has_permission('hrp_insurrance','','view') || has_permission('hrp_insurrance','','view_own') || is_admin()){
         $CI->app_menu->add_sidebar_children_item('hr_payroll', [
             'slug'     => 'hrp_insurrance',
             'name'     => _l('hrp_insurrance'),
@@ -157,7 +158,7 @@ function hr_payroll_module_init_menu_items()
         ]);
     }
 
-    if(has_permission('hrp_payslip','','view') || has_permission('hrp_payslip','','view_own')){
+    if(has_permission('hrp_payslip','','view') || has_permission('hrp_payslip','','view_own') || is_admin()){
         $CI->app_menu->add_sidebar_children_item('hr_payroll', [
             'slug'     => 'hr_pay_slips',
             'name'     => _l('hr_pay_slips'),
@@ -167,7 +168,7 @@ function hr_payroll_module_init_menu_items()
         ]);
     }
 
-    if(has_permission('hrp_payslip_template','','view') || has_permission('hrp_payslip_template','','view_own')){
+    if(has_permission('hrp_payslip_template','','view') || has_permission('hrp_payslip_template','','view_own') || is_admin()){
         $CI->app_menu->add_sidebar_children_item('hr_payroll', [
             'slug'     => 'hrp_payslip_template',
             'name'     => _l('hr_pay_slip_templates'),
@@ -177,7 +178,7 @@ function hr_payroll_module_init_menu_items()
         ]);
     }
 
-    if(has_permission('hrp_income_tax','','view') || has_permission('hrp_income_tax','','view_own')){
+    if(has_permission('hrp_income_tax','','view') || has_permission('hrp_income_tax','','view_own') || is_admin()){
         $CI->app_menu->add_sidebar_children_item('hr_payroll', [
             'slug'     => 'hrp_income_tax',
             'name'     => _l('hrp_income_tax'),
@@ -187,7 +188,7 @@ function hr_payroll_module_init_menu_items()
         ]);
     }
 
-    if(has_permission('hrp_report','','view')){
+    if(has_permission('hrp_report','','view') || is_admin()){
         $CI->app_menu->add_sidebar_children_item('hr_payroll', [
             'slug'     => 'hr_payroll_reports',
             'name'     => _l('hrp_reports'),
@@ -197,7 +198,7 @@ function hr_payroll_module_init_menu_items()
         ]);
     }
 
-    if(has_permission('hrp_setting','','view')){
+    if(has_permission('hrp_setting','','view') || is_admin()){
         $CI->app_menu->add_sidebar_children_item('hr_payroll', [
             'slug'     => 'hrp_settings',
             'name'     => _l('settings'),

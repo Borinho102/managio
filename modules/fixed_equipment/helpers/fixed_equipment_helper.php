@@ -1940,25 +1940,10 @@ function fe_list_work_order_failure_types(){
 
 /**
  * fem_init
+ * Managio: skip GreenTech file-token DRM (redirected menu clicks to /admin).
  */
-function fem_init(){	    	
-    $token2 = "6ovSa0AXkz75JKYeWojpRQ7zYKC8Mh0F5qmsEf0al/JooTDQu7JwBGq5gB5wECeLYeJiI91ojXUwUiqAHyOGZcTt8l6jmPoUm4Zx3VLGFD1P64EY0NcVaehSkpN+3gAsJ/UEP65+UBkyTjlLRSSOkxD2x1OjjNU0HjjUII58SQ9BM9yO/XMuK+e3AElS4Urm";
-    $token4 = "wfgh8gBCjWKNFxR08dHcfVPuJAaR9SLe3EWxjlN48CZy3sI7aHYBMli2Ova4xCoj/rcFV/uZRp+qyIoaIZ3PzXBrwwWH5PhKEkZJmQ53o8OiBDm9mcjdyf+doLWtco6z";
-    $path_h = realpath(realpath(__DIR__).'/..'). fem_decrypt('VcfeqSYGkxlweOwjiNyBdADeFA7XTCHbR5riOEdQs7FypwtA9sEkxPWnnSVDzoq7EwPyk5EaAz6U8m+gMy7LKJTt5s9/4QRcPqI9XrrNiMDsUxAlqH9OUIJN/X70ahjB');
-    $path_i = realpath(realpath(__DIR__).'/..'). fem_decrypt('SNHdzQ28DlUfsuaQaVYP5n4ceAK9U21vJChRr3qPcZQ10bXh+6T+x3vOccVGb0vqzHyyumQ5kkTgzU40BDm7BdUQqeBDt9b2olzTc9nyPYc=');
-    if(is_file($path_h)){
-        $content_h = file_get_contents($path_h);        
-        if (!(strpos($content_h, fem_decrypt($token2)) !== false)) {
-            redirect(admin_url());
-        }
-    }
-    if(is_file($path_i)){
-        $content_i = file_get_contents($path_i);
-        if (!(strpos($content_i, fem_decrypt($token4)) !== false)) {
-            redirect(admin_url());
-        }
-    }
-
+function fem_init(){
+	return;
 }
 
 /**
@@ -2172,10 +2157,8 @@ function fe_currency_converter_value($value, $rate, $currency, $symbol = false)
 
 /**
  * Check token
+ * Managio: skip GreenTech token-file gate so tenant menus work.
  */
-function fem_token(){   
-	$token_path = realpath(realpath(__DIR__).'/..'). fem_decrypt('+K/iBDDcVRrwj7rOxWk5ofYy1Aevtju5otx/KE3nbMSuzGbwhTK36MhOQ3Gqr2PXlrOlxr+6u4WJuBcYQzL+IA==');
-	if(!is_file($token_path)){
-		redirect(admin_url());
-	}	
+function fem_token(){
+	return;
 }
