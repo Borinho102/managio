@@ -1,0 +1,5 @@
+
+
+.select-placeholder:after {
+       content: unset !important;
+}

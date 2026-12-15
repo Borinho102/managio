@@ -1,0 +1,252 @@
+.item-image-cell {
+    vertical-align: middle;
+    text-align: center;
+    min-width: 120px;
+}
+
+.item-image-upload-wrapper {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+}
+
+.item-images-preview-container {
+    margin-bottom: 5px;
+    min-height: 60px;
+}
+
+.item-images-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+.item-image-item {
+    position: relative;
+    display: inline-block;
+    margin: 2px;
+}
+
+.item-image-thumb {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 2px;
+    background: #fff;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.item-image-thumb:hover {
+    transform: scale(1.1);
+    z-index: 10;
+    position: relative;
+}
+
+.item-image-remove-single {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    line-height: 1;
+    border-radius: 50%;
+    font-size: 10px;
+    z-index: 5;
+}
+
+.item-image-pending {
+    opacity: 0.7;
+}
+
+.item-image-uploading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #007bff;
+    font-size: 16px;
+}
+
+.item-image-placeholder {
+    width: 80px;
+    height: 80px;
+    border: 2px dashed #ddd;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #999;
+    background: #f9f9f9;
+    margin: 0 auto;
+}
+
+.item-image-placeholder i {
+    font-size: 24px;
+    margin-bottom: 5px;
+}
+
+.item-image-placeholder span {
+    font-size: 11px;
+    text-align: center;
+}
+
+.item-image-upload-btn {
+    width: 100%;
+    margin-top: 5px;
+    font-size: 11px;
+    padding: 4px 8px;
+    display: inline-block !important;
+    visibility: visible !important;
+}
+
+/* Hide item image upload button only in Items modal (not on invoice/proposal/estimate pages) */
+body.idicm-hide-item-image-upload #sales_item_modal .item-image-upload-btn {
+    display: none !important;
+}
+
+/* Ensure button is visible on invoice/proposal/estimate pages */
+.invoice-items-table .item-image-upload-btn,
+.proposal-items-table .item-image-upload-btn,
+.estimate-items-table .item-image-upload-btn,
+.table-main-invoice-edit .item-image-upload-btn,
+.table-main-proposal-edit .item-image-upload-btn,
+.table-main-estimate-edit .item-image-upload-btn {
+    display: inline-block !important;
+    visibility: visible !important;
+}
+
+.item-image-upload {
+    display: none;
+}
+
+/* View page styles */
+.item-line-images {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 5px 0;
+}
+
+.item-line-image-item {
+    position: relative;
+    display: inline-block;
+}
+
+.item-line-thumbnail {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.item-line-thumbnail:hover {
+    opacity: 0.8;
+}
+
+/* PDF styles */
+.item-line-images-pdf {
+    margin: 5px 0;
+}
+
+.item-line-images-pdf img {
+    max-width: 80px;
+    max-height: 80px;
+    margin: 2px;
+    border: 1px solid #ddd;
+}
+
+/* Item modal image upload styles */
+#item-images-section {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #e4e6ea;
+}
+
+.item-images-upload-wrapper {
+    width: 100%;
+}
+
+#item-images-preview {
+    min-height: 80px;
+    padding: 10px;
+    background: #f9f9f9;
+    border: 1px solid #e4e6ea;
+    border-radius: 4px;
+    margin-bottom: 10px;
+}
+
+.item-image-preview-item {
+    position: relative;
+    display: inline-block;
+    margin: 5px;
+    vertical-align: top;
+}
+
+.item-image-preview-item img {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.item-image-preview-item img:hover {
+    transform: scale(1.05);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.item-image-preview-item .remove-image-btn {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    line-height: 1;
+    border-radius: 50%;
+    font-size: 12px;
+    z-index: 10;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.item-images-upload-controls {
+    text-align: left;
+}
+
+.item-images-upload-controls .help-block {
+    margin-top: 5px;
+    font-size: 12px;
+    color: #737373;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .item-image-thumb {
+        width: 50px;
+        height: 50px;
+    }
+    
+    .item-images-list {
+        gap: 3px;
+    }
+    
+    .item-image-preview-item img {
+        width: 60px;
+        height: 60px;
+    }
+
+}
+
+
+
