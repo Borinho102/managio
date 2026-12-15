@@ -176,6 +176,73 @@ function saas_seed_tenant_payin_gateway_options()
 }
 
 /**
+ * Ensure Mailbox stays active + menu-visible on tenants that include it
+ * in their subscription. Company details can list Mailbox while the tenant
+ * DB still has it inactive (license auto-deactivate) or mailbox_enabled=0
+ * (install skipped during SaaS provision).
+ */
+function saas_ensure_tenant_mailbox_module()
+{
+    static $ran = false;
+    if ($ran) {
+        return;
+    }
+    $ran = true;
+
+    try {
+        if (!function_exists('subdomain') || empty(subdomain())) {
+            return;
+        }
+    } catch (Throwable $e) {
+        return;
+    }
+
+    $subs = function_exists('get_company_subscription') ? get_company_subscription(null, 'running') : null;
+    if (empty($subs) || empty($subs->modules)) {
+        return;
+    }
+
+    $modules = @unserialize($subs->modules);
+    if (!is_array($modules) || !in_array('mailbox', $modules, true)) {
+        return;
+    }
+
+    $CI = &get_instance();
+    if (empty($CI->app_modules)) {
+        return;
+    }
+
+    // Reactivate if a prior license gate turned it off.
+    $row = $CI->db->where('module_name', 'mailbox')->get(db_prefix() . 'modules')->row();
+    if (empty($row)) {
+        $mod = $CI->app_modules->get('mailbox');
+        $CI->db->insert(db_prefix() . 'modules', [
+            'module_name'       => 'mailbox',
+            'installed_version' => $mod['headers']['version'] ?? '1.0.0',
+            'active'            => 1,
+        ]);
+        if (function_exists('saas_provision_module_database')) {
+            saas_provision_module_database('mailbox');
+        }
+    } elseif ((int) $row->active !== 1) {
+        $CI->db->where('module_name', 'mailbox')->update(db_prefix() . 'modules', ['active' => 1]);
+        if (function_exists('saas_provision_module_database')) {
+            saas_provision_module_database('mailbox');
+        }
+    }
+
+    if (function_exists('update_option') && get_option('mailbox_enabled') !== '1') {
+        update_option('mailbox_enabled', '1');
+    }
+
+    // Tables missing => run install once so /admin/mailbox does not 500.
+    if (!$CI->db->table_exists(db_prefix() . 'mail_inbox')
+        && function_exists('saas_provision_module_database')) {
+        saas_provision_module_database('mailbox');
+    }
+}
+
+/**
  * Idempotent PayIn schema for SaaS 1.2.7.
  * Safe to call on every master admin request so the upgrade no longer depends
  * on the SaaS interstitial or Setup → Modules → Upgrade Database.

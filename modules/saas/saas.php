@@ -101,6 +101,7 @@ register_language_files(SaaS_MODULE, [SaaS_MODULE]);
 
 hooks()->add_action('admin_init', 'saas_maybe_upgrade_database', 1);
 hooks()->add_action('admin_init', 'saas_seed_tenant_payin_gateway_options', 2);
+hooks()->add_action('admin_init', 'saas_ensure_tenant_mailbox_module', 3);
 hooks()->add_action('admin_init', 'saas_init_menu_items');
 //hooks()->add_action('clients_init', 'saas_init_client_items');
 hooks()->add_action('app_init', 'saas_init');

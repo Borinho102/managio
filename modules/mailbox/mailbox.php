@@ -2043,15 +2043,26 @@ function mailbox_load_js()
 function mailbox_module_init_menu_items()
 {
     $CI = &get_instance();
+    // Module init only loads when active. Force the menu gate on so SaaS tenants
+    // that got mailbox without a full install.php still see Webmail.
+    if (function_exists('update_option') && get_option('mailbox_enabled') !== '1') {
+        update_option('mailbox_enabled', '1');
+    }
     if ('1' == get_option('mailbox_enabled')) {
         $badge      = '';
-        // Build where conditions for unread count
-        $where_unread = ['read' => '0', 'to_staff_id' => get_staff_user_id(), 'trash' => '0'];
-        // Only add archived condition if column exists
-        if ($CI->db->field_exists('archived', db_prefix() . 'mail_inbox')) {
-            $where_unread['archived'] = '0';
+        $num_unread = 0;
+        // Build where conditions for unread count (skip if tables not provisioned yet)
+        try {
+            if ($CI->db->table_exists(db_prefix() . 'mail_inbox')) {
+                $where_unread = ['read' => '0', 'to_staff_id' => get_staff_user_id(), 'trash' => '0'];
+                if ($CI->db->field_exists('archived', db_prefix() . 'mail_inbox')) {
+                    $where_unread['archived'] = '0';
+                }
+                $num_unread = (int) total_rows(db_prefix().'mail_inbox', $where_unread);
+            }
+        } catch (Throwable $e) {
+            $num_unread = 0;
         }
-        $num_unread = total_rows(db_prefix().'mail_inbox', $where_unread);
         if ($num_unread > 0) {
             $badge = ' <span class="label" style="background-color: red; color: white;">' . $num_unread . '</span>';
         }
