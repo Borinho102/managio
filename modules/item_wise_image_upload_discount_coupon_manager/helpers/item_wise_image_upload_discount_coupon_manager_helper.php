@@ -675,13 +675,15 @@ function calculate_coupon_discount($coupon, $subtotal)
 
 /**
  * Apply coupon to invoice/proposal/estimate
+ * Prefixed to avoid collision with SaaS helper apply_coupon().
+ *
  * @param  string $code Coupon code
  * @param  int $rel_id Invoice/Proposal/Estimate ID
  * @param  string $rel_type 'invoice', 'proposal', or 'estimate'
  * @param  float $subtotal Subtotal amount
  * @return array ['success' => bool, 'message' => string, 'discount' => float]
  */
-function apply_coupon($code, $rel_id, $rel_type, $subtotal)
+function item_line_apply_coupon($code, $rel_id, $rel_type, $subtotal)
 {
     $CI = &get_instance();
     

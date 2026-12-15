@@ -585,7 +585,7 @@ class Item_wise_image_upload_discount_coupon_manager extends AdminController
         }
         
         // Apply coupon
-        $result = apply_coupon($code, $rel_id, $rel_type, $subtotal);
+        $result = item_line_apply_coupon($code, $rel_id, $rel_type, $subtotal);
         
         echo json_encode($result);
     }
