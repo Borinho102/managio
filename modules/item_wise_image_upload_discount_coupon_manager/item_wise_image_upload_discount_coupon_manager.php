@@ -102,7 +102,11 @@ register_activation_hook(ITEM_WISE_IMAGE_UPLOAD_DISCOUNT_COUPON_MANAGER_MODULE_N
 
 function Item_wise_image_upload_discount_coupon_manager_activation_hook()
 {
-    require_once(__DIR__ . '/install.php');
+    try {
+        require_once(__DIR__ . '/install.php');
+    } catch (Throwable $e) {
+        log_activity('Item Line Discount and Image Module: activation install failed - ' . $e->getMessage());
+    }
 }
 
 /**

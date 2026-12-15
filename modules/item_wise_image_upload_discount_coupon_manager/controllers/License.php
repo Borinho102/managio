@@ -42,7 +42,7 @@ class License extends AdminController
             }
         }
 
-        $this->load->view($this->module . '/license', $data);
+        $this->load->view('license', $data);
     }
 
     /**
@@ -66,8 +66,6 @@ class License extends AdminController
             set_alert('success', $res['message']);
             redirect(admin_url('modules'));
         }
-
-        module_license_perfex_deactivate($this->module);
 
         $errorMessage = isset($res['message']) && trim((string) $res['message']) !== ''
             ? (string) $res['message']

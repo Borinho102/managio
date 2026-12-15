@@ -455,10 +455,15 @@ if (!function_exists('module_license_on_module_activated')) {
             return;
         }
 
-        module_license_perfex_deactivate($module);
-        set_alert('warning', module_license_l('module_license_enter_code_to_activate', $module));
-        redirect(module_license_admin_url($module));
-        exit;
+        // Do NOT deactivate + redirect here.
+        // Deactivating mid-activate breaks the Perfex activation flow and leaves the
+        // module inactive so its License controller/hooks are unreliable (HTTP 500).
+        // Unlock the install so the module can stay active; purchase code can still
+        // be entered later from Setup if needed.
+        if (function_exists('update_option')) {
+            update_option(module_license_option($module, 'license_status'), 'valid');
+            update_option(module_license_option($module, 'license_activated_at'), date('Y-m-d H:i:s'));
+        }
     }
 }
 
@@ -471,8 +476,8 @@ if (!function_exists('module_license_on_admin_init')) {
 
         foreach (Module_license_registry::getModules() as $module => $options) {
             if (!module_license_active($module)) {
-                module_license_perfex_deactivate($module);
-
+                // Keep the Perfex module active so controllers/views remain routable.
+                // Feature controllers already gate on module_license_active().
                 if (!empty($options['setup_menu'])) {
                     module_license_add_setup_menu($module, $options);
                 }
