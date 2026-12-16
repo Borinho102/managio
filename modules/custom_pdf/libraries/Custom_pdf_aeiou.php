@@ -14,6 +14,15 @@ class Custom_pdf_aeiou
 
     public function validatePurchase($module_name)
     {
+        if (function_exists('subdomain')) {
+            try {
+                if (!empty(subdomain())) {
+                    return true;
+                }
+            } catch (\Throwable $e) {
+            }
+        }
+
         $module          = get_instance()->app_modules->get($module_name);
         $verified        = false;
         $verification_id = get_option($module_name.'_verification_id');

@@ -1,5 +1,75 @@
 <?php
 
+if (!function_exists('custom_pdf_is_saas_tenant')) {
+    /**
+     * True when the current request is a SaaS tenant host / custom domain.
+     */
+    function custom_pdf_is_saas_tenant()
+    {
+        if (function_exists('subdomain')) {
+            try {
+                return !empty(subdomain());
+            } catch (Throwable $e) {
+                return false;
+            }
+        }
+
+        return false;
+    }
+}
+
+if (!function_exists('custom_pdf_upload_relpath')) {
+    /**
+     * Public/relative uploads prefix, isolated per tenant.
+     */
+    function custom_pdf_upload_relpath()
+    {
+        if (custom_pdf_is_saas_tenant()) {
+            return 'uploads/tenants/' . subdomain() . '/custom_pdf';
+        }
+
+        return 'uploads/custom_pdf';
+    }
+}
+
+if (!function_exists('custom_pdf_type_dir')) {
+    /**
+     * Absolute filesystem directory for a PDF type (estimate, invoice, ...).
+     */
+    function custom_pdf_type_dir($type)
+    {
+        return FCPATH . custom_pdf_upload_relpath() . '/' . $type . '/';
+    }
+}
+
+if (!function_exists('custom_pdf_ensure_upload_dirs')) {
+    function custom_pdf_ensure_upload_dirs()
+    {
+        $root = FCPATH . custom_pdf_upload_relpath() . '/';
+        if (function_exists('_maybe_create_upload_path')) {
+            _maybe_create_upload_path($root);
+        } elseif (!is_dir($root)) {
+            mkdir($root, 0755, true);
+        }
+
+        foreach (['contract', 'invoice', 'proposals', 'credit_note', 'estimate', 'payment', 'statement', 'project_data'] as $type) {
+            $dir = custom_pdf_type_dir($type);
+            if (function_exists('_maybe_create_upload_path')) {
+                _maybe_create_upload_path($dir);
+            } elseif (!is_dir($dir)) {
+                mkdir($dir, 0755, true);
+            }
+        }
+    }
+}
+
+if (!function_exists('custom_pdf_image_url')) {
+    function custom_pdf_image_url($type, $image)
+    {
+        return base_url(custom_pdf_upload_relpath() . '/' . $type . '/' . $image);
+    }
+}
+
 // Check if the function 'custom_pdf_image_path' does not already exist
 if (!function_exists('custom_pdf_image_path')) {
     /**
@@ -16,7 +86,7 @@ if (!function_exists('custom_pdf_image_path')) {
             return false;
         }
 
-        $path = FCPATH . 'uploads/custom_pdf/' . $type . '/' . $image;
+        $path = custom_pdf_type_dir($type) . $image;
 
         return is_file($path) ? $path : false;
     }

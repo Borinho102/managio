@@ -94,6 +94,186 @@ function saas_is_master_instance()
 }
 
 /**
+ * Custom PDF catalog row + Invest Logistic assignment.
+ */
+function saas_ensure_custom_pdf_catalog()
+{
+    $CI = &get_instance();
+    $db = function_exists('saas_master_db') ? saas_master_db() : $CI->db;
+    if (empty($db) || !$db->table_exists('tbl_saas_package_module')) {
+        return;
+    }
+
+    $row = $db->get_where('tbl_saas_package_module', ['module_name' => 'custom_pdf'])->row();
+    if (empty($row)) {
+        $insert = [
+            'module_name' => 'custom_pdf',
+            'price'       => 0,
+        ];
+        if ($db->field_exists('module_title', 'tbl_saas_package_module')) {
+            $insert['module_title'] = 'Custom PDF';
+        }
+        if ($db->field_exists('status', 'tbl_saas_package_module')) {
+            $insert['status'] = 'published';
+        }
+        $db->insert('tbl_saas_package_module', $insert);
+    }
+}
+
+/**
+ * Keep Custom PDF active on tenants whose subscription includes the module.
+ */
+function saas_ensure_tenant_custom_pdf_module()
+{
+    static $ran = false;
+    if ($ran) {
+        return;
+    }
+    $ran = true;
+
+    try {
+        if (!function_exists('subdomain') || empty(subdomain())) {
+            return;
+        }
+    } catch (Throwable $e) {
+        return;
+    }
+
+    $subs = function_exists('get_company_subscription') ? get_company_subscription(null, 'running') : null;
+    if (empty($subs) || empty($subs->modules)) {
+        return;
+    }
+
+    $modules = @unserialize($subs->modules);
+    if (!is_array($modules) || !in_array('custom_pdf', $modules, true)) {
+        return;
+    }
+
+    $CI = &get_instance();
+    if (empty($CI->db) || !$CI->db->table_exists(db_prefix() . 'modules')) {
+        return;
+    }
+
+    $row = $CI->db->where('module_name', 'custom_pdf')->get(db_prefix() . 'modules')->row();
+    if (empty($row)) {
+        $mod = $CI->app_modules->get('custom_pdf');
+        $CI->db->insert(db_prefix() . 'modules', [
+            'module_name'       => 'custom_pdf',
+            'installed_version' => $mod['headers']['version'] ?? '1.1.2',
+            'active'            => 1,
+        ]);
+        if (function_exists('saas_provision_module_database')) {
+            saas_provision_module_database('custom_pdf');
+        }
+    } elseif ((int) $row->active !== 1) {
+        $CI->db->where('module_name', 'custom_pdf')->update(db_prefix() . 'modules', ['active' => 1]);
+    }
+
+    if (function_exists('custom_pdf_ensure_upload_dirs')) {
+        custom_pdf_ensure_upload_dirs();
+    } else {
+        $root = FCPATH . 'uploads/tenants/' . subdomain() . '/custom_pdf/';
+        if (!is_dir($root)) {
+            mkdir($root, 0755, true);
+        }
+    }
+}
+
+/**
+ * Assign and activate Custom PDF for Invest Logistic.
+ */
+function saas_enable_custom_pdf_for_invest_logistic()
+{
+    if (function_exists('saas_is_master_instance') && !saas_is_master_instance()) {
+        return;
+    }
+
+    saas_ensure_custom_pdf_catalog();
+
+    $CI = &get_instance();
+    $db = function_exists('saas_master_db') ? saas_master_db() : $CI->db;
+    if (empty($db) || !$db->table_exists('tbl_saas_companies')) {
+        return;
+    }
+
+    $company = $db->get_where('tbl_saas_companies', ['domain' => 'invest-logistic'])->row();
+    if (empty($company) || empty($company->id)) {
+        return;
+    }
+
+    $history = null;
+    if ($db->table_exists('tbl_saas_companies_history')) {
+        $history = $db->where('companies_id', $company->id)
+            ->where('active', 1)
+            ->order_by('id', 'desc')
+            ->get('tbl_saas_companies_history')
+            ->row();
+    }
+
+    $addModule = function ($serialized) {
+        $modules = @unserialize((string) $serialized);
+        if (!is_array($modules)) {
+            $modules = [];
+        }
+        if (!in_array('custom_pdf', $modules, true)) {
+            $modules[] = 'custom_pdf';
+        }
+
+        return serialize(array_values(array_unique($modules)));
+    };
+
+    if (!empty($history) && isset($history->modules)) {
+        $db->where('id', $history->id)->update('tbl_saas_companies_history', [
+            'modules' => $addModule($history->modules),
+        ]);
+    }
+
+    if ($db->field_exists('modules', 'tbl_saas_companies')) {
+        $db->where('id', $company->id)->update('tbl_saas_companies', [
+            'modules' => $addModule($company->modules ?? ''),
+        ]);
+    }
+
+    if (empty($company->db_name) || !function_exists('config_db')) {
+        return;
+    }
+
+    $tenantDb = config_db($company->db_name);
+    if (empty($tenantDb) || $tenantDb === false) {
+        return;
+    }
+
+    $prefix = db_prefix();
+    $modTable = $prefix . 'modules';
+    if (!$tenantDb->table_exists($modTable)) {
+        return;
+    }
+
+    $mod = $tenantDb->where('module_name', 'custom_pdf')->get($modTable)->row();
+    if (empty($mod)) {
+        $tenantDb->insert($modTable, [
+            'module_name'       => 'custom_pdf',
+            'installed_version' => '1.1.2',
+            'active'            => 1,
+        ]);
+    } else {
+        $tenantDb->where('module_name', 'custom_pdf')->update($modTable, ['active' => 1]);
+    }
+
+    $root = FCPATH . 'uploads/tenants/invest-logistic/custom_pdf/';
+    foreach (['', 'contract', 'invoice', 'proposals', 'credit_note', 'estimate', 'payment', 'statement', 'project_data'] as $dir) {
+        $path = $root . ($dir !== '' ? $dir . '/' : '');
+        if (!is_dir($path)) {
+            mkdir($path, 0755, true);
+        }
+        $index = rtrim($path, '/') . '/index.html';
+        if (!is_file($index)) {
+            file_put_contents($index, '<!DOCTYPE html><html><head><title>403 Forbidden</title></head><body><p>Directory access is forbidden.</p></body></html>');
+        }
+    }
+}
+
+/**
  * Keep the PayIn invoice gateway available on every tenant, even when the
  * package allowed-modules list does not include it.
  */

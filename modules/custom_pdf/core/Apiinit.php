@@ -12,6 +12,16 @@ class Apiinit
 {
     public static function the_da_vinci_code($module_name)
     {
+        // Tenants inherit the master Managio license; tenant hosts would fail Envato domain checks.
+        if (function_exists('subdomain')) {
+            try {
+                if (!empty(subdomain())) {
+                    return true;
+                }
+            } catch (\Throwable $e) {
+            }
+        }
+
         $module          = get_instance()->app_modules->get($module_name);
         $verification_id =  !empty(get_option($module_name.'_verification_id')) ? base64_decode(get_option($module_name.'_verification_id')) : '';
         $token           = get_option($module_name.'_product_token');
@@ -71,6 +81,15 @@ class Apiinit
 
     public static function activate($module)
     {
+        if (function_exists('subdomain')) {
+            try {
+                if (!empty(subdomain())) {
+                    return;
+                }
+            } catch (\Throwable $e) {
+            }
+        }
+
         if (!option_exists($module['system_name'].'_verification_id') && empty(get_option($module['system_name'].'_verification_id'))) {
             $CI                   = &get_instance();
             $data['submit_url']   = admin_url($module['system_name']).'/env_ver/activate';

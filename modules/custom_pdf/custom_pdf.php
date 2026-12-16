@@ -39,18 +39,22 @@ function custom_pdf_module_activate_hook()
 {
     require_once __DIR__.'/install.php';
 
-    _maybe_create_upload_path(FCPATH.'uploads/custom_pdf/');
-    foreach ([
-        CUSTOM_PDF_CONTRACT,
-        CUSTOM_PDF_INVOICE,
-        CUSTOM_PDF_PROPOSAL,
-        CUSTOM_PDF_CREDIT_NOTE,
-        CUSTOM_PDF_ESTIMATE,
-        CUSTOM_PDF_PAYMENT,
-        CUSTOM_PDF_STATEMENT,
-        CUSTOM_PDF_PROJECT_DATA,
-    ] as $upload_path) {
-        _maybe_create_upload_path($upload_path);
+    if (function_exists('custom_pdf_ensure_upload_dirs')) {
+        custom_pdf_ensure_upload_dirs();
+    } else {
+        _maybe_create_upload_path(FCPATH.'uploads/custom_pdf/');
+        foreach ([
+            CUSTOM_PDF_CONTRACT,
+            CUSTOM_PDF_INVOICE,
+            CUSTOM_PDF_PROPOSAL,
+            CUSTOM_PDF_CREDIT_NOTE,
+            CUSTOM_PDF_ESTIMATE,
+            CUSTOM_PDF_PAYMENT,
+            CUSTOM_PDF_STATEMENT,
+            CUSTOM_PDF_PROJECT_DATA,
+        ] as $upload_path) {
+            _maybe_create_upload_path($upload_path);
+        }
     }
 }
 
@@ -105,38 +109,53 @@ function pdf_class_path($type)
 }
 
 hooks()->add_filter('get_upload_path_by_type', function ($path, $type) {
-    switch ($type) {
-        case 'custom_pdf_contract':
-            $path = CUSTOM_PDF_CONTRACT;
-            break;
+    $map = [
+        'custom_pdf_contract'     => 'contract',
+        'custom_pdf_invoice'      => 'invoice',
+        'custom_pdf_proposals'    => 'proposals',
+        'custom_pdf_credit_note'  => 'credit_note',
+        'custom_pdf_estimate'     => 'estimate',
+        'custom_pdf_payment'      => 'payment',
+        'custom_pdf_statement'    => 'statement',
+        'custom_pdf_project_data' => 'project_data',
+    ];
 
-        case 'custom_pdf_invoice':
-            $path = CUSTOM_PDF_INVOICE;
-            break;
+    if (isset($map[$type]) && function_exists('custom_pdf_type_dir')) {
+        $path = custom_pdf_type_dir($map[$type]);
+    } else {
+        switch ($type) {
+            case 'custom_pdf_contract':
+                $path = CUSTOM_PDF_CONTRACT;
+                break;
 
-        case 'custom_pdf_proposals':
-            $path = CUSTOM_PDF_PROPOSAL;
-            break;
+            case 'custom_pdf_invoice':
+                $path = CUSTOM_PDF_INVOICE;
+                break;
 
-        case 'custom_pdf_credit_note':
-            $path = CUSTOM_PDF_CREDIT_NOTE;
-            break;
+            case 'custom_pdf_proposals':
+                $path = CUSTOM_PDF_PROPOSAL;
+                break;
 
-        case 'custom_pdf_estimate':
-            $path = CUSTOM_PDF_ESTIMATE;
-            break;
+            case 'custom_pdf_credit_note':
+                $path = CUSTOM_PDF_CREDIT_NOTE;
+                break;
 
-        case 'custom_pdf_payment':
-            $path = CUSTOM_PDF_PAYMENT;
-            break;
+            case 'custom_pdf_estimate':
+                $path = CUSTOM_PDF_ESTIMATE;
+                break;
 
-        case 'custom_pdf_statement':
-            $path = CUSTOM_PDF_STATEMENT;
-            break;
+            case 'custom_pdf_payment':
+                $path = CUSTOM_PDF_PAYMENT;
+                break;
 
-        case 'custom_pdf_project_data':
-            $path = CUSTOM_PDF_PROJECT_DATA;
-            break;
+            case 'custom_pdf_statement':
+                $path = CUSTOM_PDF_STATEMENT;
+                break;
+
+            case 'custom_pdf_project_data':
+                $path = CUSTOM_PDF_PROJECT_DATA;
+                break;
+        }
     }
 
     return $path;

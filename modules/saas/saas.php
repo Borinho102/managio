@@ -2,12 +2,12 @@
 /*
 Module Name: Perfect SaaS - Powerful Multi-Tenancy Module for Perfex CRM
 Description: this is a module for Perfex CRM that allows you to create a SaaS or multi-company enabled setup.
-Version: 1.3.7
+Version: 1.3.8
 Requires at least: 2.3.*
 */
 
 define('SaaS_MODULE', 'saas');
-define('SAAS_VERSION', '1.3.7');
+define('SAAS_VERSION', '1.3.8');
 
 
 $CI = &get_instance();
@@ -102,6 +102,9 @@ register_language_files(SaaS_MODULE, [SaaS_MODULE]);
 hooks()->add_action('admin_init', 'saas_maybe_upgrade_database', 1);
 hooks()->add_action('admin_init', 'saas_seed_tenant_payin_gateway_options', 2);
 hooks()->add_action('admin_init', 'saas_ensure_tenant_mailbox_module', 3);
+hooks()->add_action('admin_init', 'saas_ensure_custom_pdf_catalog', 3);
+hooks()->add_action('admin_init', 'saas_ensure_tenant_custom_pdf_module', 4);
+hooks()->add_action('admin_init', 'saas_enable_custom_pdf_for_invest_logistic', 5);
 hooks()->add_action('admin_init', 'saas_init_menu_items');
 //hooks()->add_action('clients_init', 'saas_init_client_items');
 hooks()->add_action('app_init', 'saas_init');

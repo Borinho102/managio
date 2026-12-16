@@ -32,7 +32,11 @@ class Custom_pdf extends AdminController
             access_denied();
         }
 
-        _maybe_create_upload_path(get_upload_path_by_type('custom_pdf_'.$pdf_type));
+        if (function_exists('custom_pdf_ensure_upload_dirs')) {
+            custom_pdf_ensure_upload_dirs();
+        } else {
+            _maybe_create_upload_path(get_upload_path_by_type('custom_pdf_'.$pdf_type));
+        }
 
         $postData['pdf_type'] = $pdf_type;
         $postData['title']    = _l('custom_pdf_settings');

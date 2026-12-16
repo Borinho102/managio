@@ -36,7 +36,7 @@
                 <?php echo _l('cover_image'); ?>
                 <small class="text-muted"><?php echo _l('allowed_extensions'); ?></small>
                 <?php if ('' != $cover_image) {
-                    echo anchor_popup(base_url('uploads/custom_pdf/' . $pdf_type . '/' . $cover_image . '?=' . time()), _l('preview_image'), ['window_name' => 'cover_image', 'class' => 'pull-right btn btn-xs btn-warning', 'style' => 'margin: 0 0 0 5px']);
+                    echo anchor_popup(custom_pdf_image_url($pdf_type, $cover_image) . '?=' . time(), _l('preview_image'), ['window_name' => 'cover_image', 'class' => 'pull-right btn btn-xs btn-warning', 'style' => 'margin: 0 0 0 5px']);
                     echo staff_can('edit', 'custompdf') ? anchor(admin_url('custom_pdf/remove_pdf_image/' . $pdf_type . '/' . 'cover_page'), _l('remove'), ['class' => 'pull-right _delete btn btn-xs btn-danger']) : '';
                 } ?>
             </label>
@@ -99,7 +99,7 @@
                 <?php echo _l('header_image'); ?>
                 <small class="text-muted"><?php echo _l('allowed_extensions'); ?></small>
                 <?php if ('' != $header_image) {
-                    echo anchor_popup(base_url('uploads/custom_pdf/' . $pdf_type . '/' . $header_image . '?=' . time()), _l('preview_image'), ['window_name' => 'header_image', 'class' => 'pull-right btn btn-xs btn-warning', 'style' => 'margin: 0 0 0 5px']);
+                    echo anchor_popup(custom_pdf_image_url($pdf_type, $header_image) . '?=' . time(), _l('preview_image'), ['window_name' => 'header_image', 'class' => 'pull-right btn btn-xs btn-warning', 'style' => 'margin: 0 0 0 5px']);
                     echo anchor(admin_url('custom_pdf/remove_pdf_image/' . $pdf_type . '/' . 'header'), _l('remove'), ['class' => 'pull-right _delete btn btn-xs btn-danger']);
                 } ?>
             </label>
@@ -127,7 +127,7 @@
                 <?php echo _l('footer_image'); ?>
                 <small class="text-muted"><?php echo _l('allowed_extensions'); ?></small>
                 <?php if ('' != $footer_image) {
-                    echo anchor_popup(base_url('uploads/custom_pdf/' . $pdf_type . '/' . $footer_image . '?=' . time()), _l('preview_image'), ['window_name' => 'footer_image', 'class' => 'pull-right btn btn-xs btn-warning', 'style' => 'margin: 0 0 0 5px']);
+                    echo anchor_popup(custom_pdf_image_url($pdf_type, $footer_image) . '?=' . time(), _l('preview_image'), ['window_name' => 'footer_image', 'class' => 'pull-right btn btn-xs btn-warning', 'style' => 'margin: 0 0 0 5px']);
                     echo anchor(admin_url('custom_pdf/remove_pdf_image/' . $pdf_type . '/' . 'footer'), _l('remove'), ['class' => 'pull-right _delete btn btn-xs btn-danger']);
                 } ?>
             </label>
@@ -155,7 +155,7 @@
                 <?php echo _l('closing_image'); ?>
                 <small class="text-muted"><?php echo _l('allowed_extensions'); ?></small>
                 <?php if ('' != $closing_image) {
-                    echo anchor_popup(base_url('uploads/custom_pdf/' . $pdf_type . '/' . $closing_image . '?=' . time()), _l('preview_image'), ['window_name' => 'closing_page', 'class' => 'pull-right btn btn-xs btn-warning', 'style' => 'margin: 0 0 0 5px']);
+                    echo anchor_popup(custom_pdf_image_url($pdf_type, $closing_image) . '?=' . time(), _l('preview_image'), ['window_name' => 'closing_page', 'class' => 'pull-right btn btn-xs btn-warning', 'style' => 'margin: 0 0 0 5px']);
                     echo anchor(admin_url('custom_pdf/remove_pdf_image/' . $pdf_type . '/' . 'closing_page'), _l('remove'), ['class' => 'pull-right _delete btn btn-xs btn-danger']);
                 } ?>
             </label>
